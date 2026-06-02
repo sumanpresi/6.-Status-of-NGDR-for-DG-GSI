@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGDR Status Dashboard — GSI</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #0f1525;
+    --bg3: #141c30;
+    --card: #111827;
+    --card2: #1a2235;
+    --border: #1e2d47;
+    --accent: #00d4aa;
+    --accent2: #0ea5e9;
+    --accent3: #f59e0b;
+    --accent4: #8b5cf6;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #64748b;
+    --glow: 0 0 20px rgba(0,212,170,0.15);
+    --font-display: 'Rajdhani', sans-serif;
+    --font-body: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #0a0e1a 0%, #0f1f38 50%, #0a1628 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,212,170,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40%;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(14,165,233,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-badge {
+    background: var(--accent);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 4px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+  .header-titles { flex: 1; }
+  .header-titles h1 {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #fff;
+    line-height: 1;
+  }
+  .header-titles h1 span { color: var(--accent); }
+  .header-titles p {
+    color: var(--text2);
+    font-size: 0.85rem;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+  .header-meta {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text3);
+    line-height: 1.8;
+  }
+  .header-meta strong { color: var(--accent); font-weight: 500; }
+
+  /* ── TABS ── */
+  .tabs-wrapper {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tabs {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    padding: 0 40px;
+  }
+  .tabs::-webkit-scrollbar { height: 2px; }
+  .tabs::-webkit-scrollbar-track { background: var(--bg2); }
+  .tabs::-webkit-scrollbar-thumb { background: var(--border); }
+  .tab-btn {
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text3);
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 14px 20px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text2); border-color: var(--border); }
+  .tab-btn.active { color: var(--accent); border-color: var(--accent); }
+
+  /* ── MAIN ── */
+  main { max-width: 1400px; margin: 0 auto; padding: 32px 40px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .kpi-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--accent-clr, var(--accent));
+  }
+  .kpi-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--accent-clr, var(--accent));
+  }
+  .kpi-sub {
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 6px;
+  }
+
+  /* ── PIPELINE FUNNEL ── */
+  .pipeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 800px) { .pipeline-grid { grid-template-columns: 1fr; } }
+  .pipeline-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .pipeline-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .step-label {
+    font-size: 0.78rem;
+    color: var(--text2);
+    width: 180px;
+    flex-shrink: 0;
+    font-family: var(--font-body);
+  }
+  .step-bar-wrap { flex: 1; background: var(--bg3); border-radius: 3px; height: 18px; overflow: hidden; }
+  .step-bar {
+    height: 100%;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: rgba(0,0,0,0.8);
+    font-weight: 500;
+    transition: width 1s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .filter-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text2);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    padding: 6px 12px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  }
+  .month-block { margin-bottom: 28px; }
+  .month-header {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .month-header::before {
+    content: '';
+    display: block;
+    width: 14px; height: 14px;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-left: -22px;
+  }
+  .month-uploads {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    background: rgba(0,212,170,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 3px;
+    padding: 2px 8px;
+  }
+  .event-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+    color: var(--text2);
+    line-height: 1.5;
+    transition: border-color 0.2s;
+  }
+  .event-item:hover { border-color: var(--accent2); }
+  .event-date {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent2);
+    margin-bottom: 3px;
+  }
+  .event-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    padding: 1px 6px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .tag-bisagn { background: rgba(14,165,233,0.15); color: var(--accent2); }
+  .tag-upload { background: rgba(0,212,170,0.15); color: var(--accent); }
+  .tag-milestone { background: rgba(245,158,11,0.15); color: var(--accent3); }
+  .tag-stakeholder { background: rgba(139,92,246,0.15); color: var(--accent4); }
+  .tag-meeting { background: rgba(239,68,68,0.15); color: var(--red); }
+  .tag-policy { background: rgba(100,116,139,0.15); color: var(--text3); }
+
+  /* ── CHART ── */
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+  canvas { width: 100% !important; }
+
+  /* ── MILESTONES ── */
+  .milestone-track {
+    display: flex;
+    gap: 0;
+    margin-bottom: 32px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .milestone-track::-webkit-scrollbar { height: 4px; }
+  .milestone-track::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .milestone-item {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    position: relative;
+  }
+  .milestone-item::after {
+    content: '';
+    position: absolute;
+    top: 18px; left: 50%; right: -50%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .milestone-item:last-child::after { display: none; }
+  .milestone-dot {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 1;
+    background: var(--card);
+    border: 2px solid var(--border);
+    color: var(--text3);
+  }
+  .milestone-dot.done {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-color: var(--accent);
+    color: #000;
+    box-shadow: 0 0 12px rgba(0,212,170,0.4);
+  }
+  .milestone-label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.5px;
+    line-height: 1.4;
+  }
+  .milestone-date {
+    font-size: 0.62rem;
+    color: var(--accent);
+    margin-top: 4px;
+  }
+
+  /* ── BACKGROUND INFO ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 700px) { .info-grid { grid-template-columns: 1fr; } }
+  .info-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .info-card h3 {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+  }
+  .info-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    align-items: flex-start;
+  }
+  .info-key {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    min-width: 90px;
+    padding-top: 1px;
+    letter-spacing: 0.5px;
+  }
+  .info-val { color: var(--text2); flex: 1; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    header, main { padding-left: 20px; padding-right: 20px; }
+    .tabs { padding: 0 20px; }
+    .header-titles h1 { font-size: 1.8rem; }
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-bottom: 24px;
+  }
+  .comp-table th {
+    background: var(--bg3);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .comp-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(30,45,71,0.5);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+  .comp-table tr:hover td { background: var(--card2); }
+  .comp-table .num {
+    font-family: var(--font-mono);
+    color: var(--text);
+    font-weight: 500;
+  }
+  .progress-mini {
+    width: 80px;
+    height: 6px;
+    background: var(--bg3);
+    border-radius: 3px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+  }
+  .progress-mini-fill { height: 100%; border-radius: 3px; background: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="header-badge">GSI — NGDR</span>
+    <div class="header-titles">
+      <h1>National Geoscience <span>Data Repository</span></h1>
+      <p>Status Report Dashboard &nbsp;|&nbsp; Geological Survey of India &nbsp;|&nbsp; Ministry of Mines</p>
+    </div>
+    <div class="header-meta">
+      <div>Nodal Agency: <strong>GSI</strong></div>
+      <div>System Integrator: <strong>BISAG-N</strong></div>
+      <div>Funder: <strong>NMET / MoM</strong></div>
+      <div>Sanctioned: <strong>₹34.08 Cr</strong></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('overview')">📊 Overview</button>
+    <button class="tab-btn" onclick="showTab('pipeline')">🔄 Pipeline Status</button>
+    <button class="tab-btn" onclick="showTab('charts')">📈 Trends</button>
+    <button class="tab-btn" onclick="showTab('milestones')">🏁 Milestones</button>
+    <button class="tab-btn" onclick="showTab('timeline')">📅 Activity Log</button>
+    <button class="tab-btn" onclick="showTab('background')">ℹ️ Background</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ══ OVERVIEW ══ -->
+<div id="tab-overview" class="tab-panel active">
+  <div class="section-title">Current Status at a Glance</div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card" style="--accent-clr:#00d4aa">
+      <div class="kpi-label">Total Reports on Portal</div>
+      <div class="kpi-value">20,060</div>
+      <div class="kpi-sub">As of May 2026</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#0ea5e9">
+      <div class="kpi-label">GSI Reports Uploaded</div>
+      <div class="kpi-value">15,953</div>
+      <div class="kpi-sub">Legacy + Recent (MERT)</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#8b5cf6">
+      <div class="kpi-label">Stakeholder Reports</div>
+      <div class="kpi-value">4,107</div>
+      <div class="kpi-sub">Other NPEAs / DMGs</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#f59e0b">
+      <div class="kpi-label">GSI Reports Handed to BISAG-N</div>
+      <div class="kpi-value">15,579</div>
+      <div class="kpi-sub">7,373 baseline · 8,206 exploration</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#00d4aa">
+      <div class="kpi-label">Geodatabase Created</div>
+      <div class="kpi-value">15,344</div>
+      <div class="kpi-sub">GSI reports in unified schema</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#ef4444">
+      <div class="kpi-label">Scrutinised by GSI</div>
+      <div class="kpi-value">14,894</div>
+      <div class="kpi-sub">Sent back to BISAG-N for upload</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#0ea5e9">
+      <div class="kpi-label">Sanctioned Budget</div>
+      <div class="kpi-value">₹34.08 Cr</div>
+      <div class="kpi-sub">Incl. 5% contingency + 18% GST</div>
+    </div>
+    <div class="kpi-card" style="--accent-clr:#8b5cf6">
+      <div class="kpi-label">Project Duration</div>
+      <div class="kpi-value">78 Mo</div>
+      <div class="kpi-sub">18 dev + 60 O&amp;M months</div>
+    </div>
+  </div>
+
+  <!-- Monthly upload summary table -->
+  <div class="section-title">Monthly Upload Summary (Recent)</div>
+  <div class="chart-card">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Month</th>
+          <th>Reports Uploaded</th>
+          <th>Total Portal Count</th>
+          <th>Progress vs Target</th>
+        </tr>
+      </thead>
+      <tbody id="monthly-table"></tbody>
+    </table>
+  </div>
+
+  <!-- April–May 2026 comparison -->
+  <div class="section-title">April–May 2026 Upload Comparison</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>📁 GSI Reports (Apr–May 2026)</h3>
+      <div class="info-row"><span class="info-key">Legacy</span><span class="info-val">621 reports &nbsp;<small>(14,391 − 13,770)</small></span></div>
+      <div class="info-row"><span class="info-key">Recent</span><span class="info-val">166 reports &nbsp;<small>(1,562 − 1,396)</small></span></div>
+      <div class="info-row"><span class="info-key">Total</span><span class="info-val"><strong>787 reports</strong> uploaded in 2 months</span></div>
+    </div>
+    <div class="info-card">
+      <h3>🤝 Stakeholder Reports (Apr–May 2026)</h3>
+      <div class="info-row"><span class="info-key">Legacy</span><span class="info-val">385 reports &nbsp;<small>(3,807 − 3,422)</small></span></div>
+      <div class="info-row"><span class="info-key">Recent</span><span class="info-val">67 reports &nbsp;<small>(300 − 233)</small></span></div>
+      <div class="info-row"><span class="info-key">Total</span><span class="info-val"><strong>452 reports</strong> uploaded in 2 months</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PIPELINE ══ -->
+<div id="tab-pipeline" class="tab-panel">
+  <div class="section-title">Report Processing Pipeline</div>
+  <div class="pipeline-grid">
+    <div class="pipeline-card">
+      <div class="pipeline-title"><span class="dot" style="background:var(--accent2)"></span>GSI Reports Pipeline (May 2026)</div>
+      <div id="gsi-pipeline"></div>
+    </div>
+    <div class="pipeline-card">
+      <div class="pipeline-title"><span class="dot" style="background:var(--accent4)"></span>Stakeholder Reports Pipeline (May 2026)</div>
+      <div id="stk-pipeline"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Bottleneck Analysis</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>🔍 GSI Pipeline Gaps</h3>
+      <div class="info-row"><span class="info-key">Handed over</span><span class="info-val">15,579</span></div>
+      <div class="info-row"><span class="info-key">GDB Created</span><span class="info-val">15,344 &nbsp;<small style="color:var(--accent)">(−235)</small></span></div>
+      <div class="info-row"><span class="info-key">Scrutinised</span><span class="info-val">14,894 &nbsp;<small style="color:var(--accent3)">(−450 pending)</small></span></div>
+      <div class="info-row"><span class="info-key">Legacy Uploaded</span><span class="info-val">14,391 &nbsp;<small style="color:var(--red)">(−503 gap)</small></span></div>
+      <div class="info-row"><span class="info-key">Recent Uploaded</span><span class="info-val">1,562</span></div>
+      <div class="info-row"><span class="info-key"><strong>Total on Portal</strong></span><span class="info-val"><strong>15,953</strong></span></div>
+    </div>
+    <div class="info-card">
+      <h3>🤝 Stakeholder Pipeline Gaps</h3>
+      <div class="info-row"><span class="info-key">Soft Copies</span><span class="info-val">2,534</span></div>
+      <div class="info-row"><span class="info-key">Hard Copy Scanned</span><span class="info-val">4,606 &nbsp;<small style="color:var(--accent)">(BISAG-N)</small></span></div>
+      <div class="info-row"><span class="info-key">Sent for Scrutiny</span><span class="info-val">4,999 &nbsp;<small style="color:var(--accent3)">(−143 not sent)</small></span></div>
+      <div class="info-row"><span class="info-key">Scrutinised</span><span class="info-val">3,864 &nbsp;<small style="color:var(--red)">(−1,135 gap)</small></span></div>
+      <div class="info-row"><span class="info-key">Legacy Uploaded</span><span class="info-val">3,807</span></div>
+      <div class="info-row"><span class="info-key">Recent Uploaded</span><span class="info-val">300</span></div>
+      <div class="info-row"><span class="info-key"><strong>Total on Portal</strong></span><span class="info-val"><strong>4,107</strong></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHARTS ══ -->
+<div id="tab-charts" class="tab-panel">
+  <div class="section-title">Growth Trends</div>
+  <div class="chart-card">
+    <div class="chart-title">Total Reports on NGDR Portal (Monthly)</div>
+    <canvas id="totalChart" height="300"></canvas>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="chart-card">
+      <div class="chart-title">GSI vs Stakeholder Report Uploads</div>
+      <canvas id="splitChart" height="320"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly Upload Volume (Known Months)</div>
+      <canvas id="monthlyBar" height="320"></canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">GSI Pipeline Progress — Stage Completion (May 2026)</div>
+    <canvas id="pipelineChart" height="200"></canvas>
+  </div>
+</div>
+
+<!-- ══ MILESTONES ══ -->
+<div id="tab-milestones" class="tab-panel">
+  <div class="section-title">Project Milestones</div>
+  <div class="milestone-track" id="milestone-track"></div>
+
+  <div class="section-title">Milestone Details</div>
+  <div class="chart-card">
+    <table class="comp-table">
+      <thead>
+        <tr>
+          <th>Milestone</th>
+          <th>Description</th>
+          <th>Completion Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="num">M-1</td><td>System Development Phase 1</td><td>04 Aug 2022</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">M-2</td><td>System Development Phase 2</td><td>27 Oct 2022</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">M-3</td><td>System Development Phase 3</td><td>15 Mar 2023</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">M-4</td><td>System Development Phase 4</td><td>30 Oct 2023</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">Portal Inauguration</td><td>Inaugurated by Union Minister Pralhad Joshi</td><td>19 Dec 2023</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">M-5</td><td>O&amp;M Year 1 — Phase 1</td><td>08 Mar 2024</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">M-6</td><td>O&amp;M Year 1 — Phase 2</td><td>18 Dec 2024</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+        <tr><td class="num">M-7</td><td>O&amp;M Year 2 (completed 31 Oct 2024; invoice Dec 2025)</td><td>26 Nov 2025</td><td><span class="event-tag tag-milestone">✓ DONE</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">Key Institutional Events</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>🤝 Key Agreements & Approvals</h3>
+      <div class="info-row"><span class="info-key">20 Jun 2018</span><span class="info-val">PWC engaged for DPR/RFP preparation</span></div>
+      <div class="info-row"><span class="info-key">08 Oct 2020</span><span class="info-val">DPR submitted to Ministry of Mines</span></div>
+      <div class="info-row"><span class="info-key">07 Jul 2021</span><span class="info-val">NMET sanctions ₹34.08 Cr</span></div>
+      <div class="info-row"><span class="info-key">10 Sep 2021</span><span class="info-val">MoM approves BISAG-N nomination as SI</span></div>
+      <div class="info-row"><span class="info-key">27 Jan 2022</span><span class="info-val">MoU approved by MoM; PBG exempted</span></div>
+      <div class="info-row"><span class="info-key">08 Feb 2022</span><span class="info-val">MoU signed GSI ↔ BISAG-N</span></div>
+      <div class="info-row"><span class="info-key">10 Feb 2022</span><span class="info-val">Work Order issued to BISAG-N</span></div>
+      <div class="info-row"><span class="info-key">11 Feb 2022</span><span class="info-val">NPMC formed by DG, GSI</span></div>
+    </div>
+    <div class="info-card">
+      <h3>🚀 Recent Developments (2025–26)</h3>
+      <div class="info-row"><span class="info-key">Mar 2025</span><span class="info-val">AI/SLM text-mining tool requested from BISAG-N (IIT Bombay suggestion)</span></div>
+      <div class="info-row"><span class="info-key">Feb 2026</span><span class="info-val">AI/ML implementation directive from MoM</span></div>
+      <div class="info-row"><span class="info-key">Apr 2026</span><span class="info-val">NGDR → UMP seamless data transfer module under development</span></div>
+      <div class="info-row"><span class="info-key">May 2026</span><span class="info-val">AI/ML tools to be deployed by 31 May 2026</span></div>
+      <div class="info-row"><span class="info-key">May 2026</span><span class="info-val">NGDR 2.0 UAT under review</span></div>
+      <div class="info-row"><span class="info-key">May 2026</span><span class="info-val">GM-GR block upload module UAT ongoing</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TIMELINE ══ -->
+<div id="tab-timeline" class="tab-panel">
+  <div class="section-title">Activity Log</div>
+  <div class="timeline-controls">
+    <button class="filter-btn active" onclick="filterTimeline('all', this)">All</button>
+    <button class="filter-btn" onclick="filterTimeline('bisagn', this)">BISAG-N Actions</button>
+    <button class="filter-btn" onclick="filterTimeline('upload', this)">Uploads</button>
+    <button class="filter-btn" onclick="filterTimeline('meeting', this)">Meetings / VCs</button>
+    <button class="filter-btn" onclick="filterTimeline('stakeholder', this)">Stakeholders</button>
+    <button class="filter-btn" onclick="filterTimeline('milestone', this)">Milestones</button>
+  </div>
+  <div class="timeline" id="timeline-container"></div>
+</div>
+
+<!-- ══ BACKGROUND ══ -->
+<div id="tab-background" class="tab-panel">
+  <div class="section-title">Background & Context</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <h3>🏛️ Policy Context</h3>
+      <div class="info-row"><span class="info-key">Policy</span><span class="info-val">National Mineral Exploration Policy (NMEP), 2016</span></div>
+      <div class="info-row"><span class="info-key">Initiative</span><span class="info-val">NGDR — Flagship initiative by Ministry of Mines</span></div>
+      <div class="info-row"><span class="info-key">Purpose</span><span class="info-val">Host all exploration geoscientific data for dissemination to all stakeholders to expedite/enhance mineral exploration coverage</span></div>
+      <div class="info-row"><span class="info-key">Nodal Agency</span><span class="info-val">Geological Survey of India (GSI)</span></div>
+    </div>
+    <div class="info-card">
+      <h3>💰 Financial Summary</h3>
+      <div class="info-row"><span class="info-key">SI Proposal</span><span class="info-val">₹27.5 Cr (BISAG-N, excl. taxes)</span></div>
+      <div class="info-row"><span class="info-key">Sanctioned</span><span class="info-val">₹34.08 Cr (incl. 5% contingency + 18% GST)</span></div>
+      <div class="info-row"><span class="info-key">Funder</span><span class="info-val">NMET (National Mineral Exploration Trust)</span></div>
+      <div class="info-row"><span class="info-key">Sanction Date</span><span class="info-val">07 July 2021</span></div>
+      <div class="info-row"><span class="info-key">Duration</span><span class="info-val">78 months total (18 dev + 60 O&amp;M)</span></div>
+    </div>
+    <div class="info-card">
+      <h3>🏗️ Technical Architecture</h3>
+      <div class="info-row"><span class="info-key">System Int.</span><span class="info-val">BISAG-N (Bhaskaracharya National Institute for Space Applications and Geo-Informatics), MeitY</span></div>
+      <div class="info-row"><span class="info-key">Upload Tool</span><span class="info-val">MERT (Metadata Entry and Report Tool)</span></div>
+      <div class="info-row"><span class="info-key">GDB Schema</span><span class="info-val">Unified schema; LSM-DM schema for current reports</span></div>
+      <div class="info-row"><span class="info-key">Monitoring</span><span class="info-val">NGDR Project Monitoring Committee (NPMC)</span></div>
+      <div class="info-row"><span class="info-key">Portal URL</span><span class="info-val">registry.gov.in (domain renewal in progress)</span></div>
+    </div>
+    <div class="info-card">
+      <h3>📦 Data Types in NGDR</h3>
+      <div class="info-row"><span class="info-key">Reports</span><span class="info-val">Exploration + baseline geological/geophysical reports</span></div>
+      <div class="info-row"><span class="info-key">Geophysics</span><span class="info-val">Airborne, heliborne, ground geophysics; NAGMP; NGCM</span></div>
+      <div class="info-row"><span class="info-key">Maps</span><span class="info-val">1:50k geology maps, geomorphology 250K, state geological maps, district resource maps, metallogenic maps</span></div>
+      <div class="info-row"><span class="info-key">Boreholes</span><span class="info-val">LBDR legacy borehole data; CMPDIL coal borehole data (3D viz)</span></div>
+      <div class="info-row"><span class="info-key">Thematic</span><span class="info-val">Stream sediment, soil (R/C), landslide, marine data, water resources API, RS data (NRSC)</span></div>
+      <div class="info-row"><span class="info-key">Admin Layers</span><span class="info-val">EL blocks, OGP area, auctionable blocks, NMET-funded project blocks, mining lease (IBM)</span></div>
+    </div>
+  </div>
+
+  <div class="section-title">Key Stakeholder Organizations</div>
+  <div class="chart-card">
+    <table class="comp-table">
+      <thead>
+        <tr><th>Organization</th><th>Role</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>BISAG-N (MeitY)</td><td>System Integrator — geodatabase creation, portal development, O&amp;M</td><td><span class="event-tag tag-milestone">Active SI</span></td></tr>
+        <tr><td>NMET / MoM</td><td>Funder and policy authority</td><td><span class="event-tag tag-milestone">Active</span></td></tr>
+        <tr><td>CMPDIL / CMPDI</td><td>Coal sector reports &amp; borehole data</td><td><span class="event-tag tag-upload">Contributing</span></td></tr>
+        <tr><td>AMD</td><td>Airborne/heliborne geophysical data (atomic minerals)</td><td><span class="event-tag tag-upload">Contributing</span></td></tr>
+        <tr><td>NMDC</td><td>Legacy mineral exploration reports</td><td><span class="event-tag tag-meeting">Pending — reminded</span></td></tr>
+        <tr><td>IBM</td><td>Mining lease block boundary data; API integration</td><td><span class="event-tag tag-upload">Contributing</span></td></tr>
+        <tr><td>Various DMGs</td><td>State Directorates of Mining &amp; Geology (Rajasthan, UP, CG, MP, WB, Assam, etc.)</td><td><span class="event-tag tag-stakeholder">Mixed</span></td></tr>
+        <tr><td>CGWB</td><td>Groundwater exploration geophysical data</td><td><span class="event-tag tag-meeting">Outreach initiated</span></td></tr>
+        <tr><td>NGRI</td><td>Geophysical data</td><td><span class="event-tag tag-meeting">Pending</span></td></tr>
+        <tr><td>NLC India / Tata Steel / HCL</td><td>Legacy mining sector reports</td><td><span class="event-tag tag-meeting">Outreach ongoing</span></td></tr>
+        <tr><td>IIT Bombay</td><td>AI/ML suggestions for text mining in NGDR</td><td><span class="event-tag tag-bisagn">Advisory</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const monthlyData = [
+  { m: 'Jul-24', gsi: 7860,  stk: 55,   total: 7915,  uploads: null },
+  { m: 'Aug-24', gsi: 7916,  stk: 170,  total: 8086,  uploads: null },
+  { m: 'Sep-24', gsi: 8068,  stk: 271,  total: 8339,  uploads: null },
+  { m: 'Oct-24', gsi: 8635,  stk: 314,  total: 8949,  uploads: null },
+  { m: 'Nov-24', gsi: 9174,  stk: 412,  total: 9586,  uploads: null },
+  { m: 'Dec-24', gsi: 9402,  stk: 1049, total: 10451, uploads: 628 },
+  { m: 'Jan-25', gsi: 9767,  stk: 1303, total: 11070, uploads: null },
+  { m: 'Feb-25', gsi: 10140, stk: 1404, total: 11544, uploads: null },
+  { m: 'Mar-25', gsi: 10394, stk: 1523, total: 11917, uploads: null },
+  { m: 'Apr-25', gsi: 10583, stk: 1761, total: 12344, uploads: null },
+  { m: 'May-25', gsi: 10800, stk: 2032, total: 12832, uploads: 540 },
+  { m: 'Jun-25', gsi: 11274, stk: 2196, total: 13470, uploads: null },
+  { m: 'Jul-25', gsi: 11581, stk: 2427, total: 14008, uploads: 538 },
+  { m: 'Aug-25', gsi: 11859, stk: 2651, total: 14510, uploads: 502 },
+  { m: 'Sep-25', gsi: 12209, stk: 2803, total: 15012, uploads: 502 },
+  { m: 'Oct-25', gsi: 12337, stk: 2901, total: 15238, uploads: null },
+  { m: 'Nov-25', gsi: 12732, stk: 3009, total: 15741, uploads: 503 },
+  { m: 'Dec-25', gsi: 13080, stk: 3289, total: 16369, uploads: 628 },
+  { m: 'Jan-26', gsi: 13861, stk: 3530, total: 17391, uploads: 1022 },
+  { m: 'Feb-26', gsi: 14478, stk: 3595, total: 18073, uploads: 882 },
+  { m: 'Mar-26', gsi: 15166, stk: 3655, total: 18821, uploads: 748 },
+  { m: 'Apr-26', gsi: 15815, stk: 3705, total: 19520, uploads: 699 },
+  { m: 'May-26', gsi: 15953, stk: 4107, total: 20060, uploads: 540 },
+];
+
+const milestones = [
+  { label: 'M-1', date: '04 Aug 2022', done: true },
+  { label: 'M-2', date: '27 Oct 2022', done: true },
+  { label: 'M-3', date: '15 Mar 2023', done: true },
+  { label: 'M-4', date: '30 Oct 2023', done: true },
+  { label: '🚀 Launch', date: '19 Dec 2023', done: true },
+  { label: 'M-5', date: '08 Mar 2024', done: true },
+  { label: 'M-6', date: '18 Dec 2024', done: true },
+  { label: 'M-7', date: '26 Nov 2025', done: true },
+];
+
+const timelineEvents = [
+  // July 2024
+  { month: 'July 2024', date: '04 Jul 2024', text: 'Submitted raw reports of DGM Andhra and DGM Arunachal to BISAG-N for digitization.', tags: ['upload','bisagn'] },
+  { month: 'July 2024', date: '20 Jul 2024', text: 'Hackathon for innovative mineral hunt using NGDR data inaugurated by Union Minister (Coal & Mines).', tags: ['milestone'] },
+  { month: 'July 2024', date: '23 Jul 2024', text: 'Submitted raw reports of NMET to BISAG-N for digitization.', tags: ['upload','bisagn'] },
+  // Aug 2024
+  { month: 'August 2024', date: '09 Aug 2024', text: 'Submitted NHO chart to BISAG-N to expedite uploading of Marine data in NGDR.', tags: ['bisagn'] },
+  { month: 'August 2024', date: '23 Aug 2024', text: 'Submitted 254 coal reports to BISAG-N for digitization.', tags: ['upload','bisagn'] },
+  { month: 'August 2024', date: '26 Aug 2024', text: 'LBDR borehole data submitted to BISAG-N for uploading as separate layer.', tags: ['upload','bisagn'] },
+  { month: 'August 2024', date: '26 Aug 2024', text: 'BISAG-N intimated regarding slow operation of NGDR portal, rectification requested.', tags: ['bisagn'] },
+  // Sep 2024
+  { month: 'September 2024', date: '20 Sep 2024', text: 'VC meeting held between technical teams of GSI and BISAG-N regarding NGDR status.', tags: ['meeting','bisagn'] },
+  { month: 'September 2024', date: '12 Sep 2024', text: '322 raw reports of Marine Division, GSI submitted to BISAG-N for uploading.', tags: ['upload','bisagn'] },
+  // Oct 2024
+  { month: 'October 2024', date: '22 Oct 2024', text: 'Exploration reports from DMG Nagaland and KIOCL submitted to BISAG-N for geodatabase creation.', tags: ['upload','bisagn','stakeholder'] },
+  // Nov 2024
+  { month: 'November 2024', date: '05 Nov 2024', text: 'Lat/Long for marine cruises sent to BISAG-N; expedite upload of marine reports requested.', tags: ['bisagn'] },
+  { month: 'November 2024', date: '05 Nov 2024', text: 'NMDC reminded again to share data and reports with NGDR.', tags: ['stakeholder'] },
+  // Dec 2024
+  { month: 'December 2024', date: '13 Dec 2024', text: 'Requested BISAG-N to prepare NGDR feedback mechanism as per Secretary (Mines) directive.', tags: ['bisagn','policy'] },
+  { month: 'December 2024', date: '27 Dec 2024', text: 'International Division: Mission-IIIC confirmed readiness to assist Mongolia in building a national data repository modelled on NGDR.', tags: ['milestone'] },
+  { month: 'December 2024', date: '18 Dec 2024', text: 'Milestone-6 of NGDR completed.', tags: ['milestone'] },
+  // Jan 2025
+  { month: 'January 2025', date: '10 Jan 2025', text: 'Mandatory search conditions removed from NGDR portal report search module per GSI request.', tags: ['bisagn','upload'] },
+  { month: 'January 2025', date: '30 Jan 2025', text: 'Meeting with Joint Secretary, MoM, regarding uploading of NMET-funded project reports.', tags: ['meeting','policy'] },
+  // Feb 2025
+  { month: 'February 2025', date: '14 Feb 2025', text: 'Online workshop/webinar organised with NGDR stakeholders — 60+ participants from public/private organisations.', tags: ['meeting','stakeholder'] },
+  { month: 'February 2025', date: '25 Feb 2025', text: 'Urgent rectifications and bug fixing requested from BISAG-N with detailed issues list.', tags: ['bisagn'] },
+  // Mar 2025
+  { month: 'March 2025', date: '21 Mar 2025', text: 'BISAG-N requested to develop SLM-based AI tool for text mining of geoscience reports (per IIT Bombay suggestion).', tags: ['bisagn','milestone'] },
+  { month: 'March 2025', date: '20 Mar 2025', text: 'Arrangements requested for identifying NGDR data downloaders as foreign/Indian entities and disseminating geophysical data per DST guidelines.', tags: ['policy','bisagn'] },
+  // Apr 2025
+  { month: 'April 2025', date: '29 Apr 2025', text: 'All regions and state units requested to nominate nodal officers to monitor smooth uploading of recent reports.', tags: ['policy'] },
+  { month: 'April 2025', date: '21 Apr 2025', text: 'DGM Andhra Pradesh and DGM Nagaland scrutinised reports provided to BISAG-N for uploading.', tags: ['upload','bisagn'] },
+  // May 2025
+  { month: 'May 2025', date: '23 May 2025', text: 'Online workshop with NGDR stakeholders on newly uploaded layers, data usage and report upload procedure.', tags: ['meeting','stakeholder'] },
+  { month: 'May 2025', date: '22 May 2025', text: 'VC meeting between NGDR admin team and nodal officers from each regional GSI office.', tags: ['meeting'] },
+  // Jun 2025
+  { month: 'June 2025', date: '11 Jun 2025', text: 'DDG Mission-IIIC and Director NGDR visited BISAG-N at Gandhinagar for meetings on NGDR issues and future developments.', tags: ['meeting','bisagn','milestone'] },
+  // Jul 2025
+  { month: 'July 2025', date: '18 Jul 2025', text: 'VC meeting arranged with all regional nodal officers and BISAG-N to expedite uploading of current reports.', tags: ['meeting','bisagn'] },
+  { month: 'July 2025', date: '23 Jul 2025', text: 'VC meeting arranged with CGWB for training/workshop on NGDR functionalities.', tags: ['meeting','stakeholder'] },
+  // Aug 2025
+  { month: 'August 2025', date: '22 Aug 2025', text: 'DG, NMET review meeting of NGDR via VC with GSI team, BISAG-N and representatives of all NPEAs.', tags: ['meeting','milestone'] },
+  // Sep 2025
+  { month: 'September 2025', date: '08 Sep 2025', text: 'VC meeting with BISAG-N technical team on bug fixing and pending helpdesk issues.', tags: ['meeting','bisagn'] },
+  // Oct 2025
+  { month: 'October 2025', date: '28 Oct 2025', text: 'Review meeting with DG, GSI at BISAG-N office, Gandhinagar.', tags: ['meeting','milestone'] },
+  { month: 'October 2025', date: '29 Oct 2025', text: 'Review meeting with Addl. Secretary, MoM, at BISAG-N office, Gandhinagar.', tags: ['meeting','policy','milestone'] },
+  // Nov 2025
+  { month: 'November 2025', date: '10 Nov 2025', text: 'Draft DO letter and all correspondences with non-cooperating DMGs submitted to MoM.', tags: ['policy','stakeholder'] },
+  { month: 'November 2025', date: '26 Nov 2025', text: 'Milestone-7 of NGDR completed.', tags: ['milestone'] },
+  // Dec 2025
+  { month: 'December 2025', date: '01 Dec 2025', text: 'NGDR participated in poster presentation at Geosmart India International Conference 2025.', tags: ['milestone'] },
+  // Jan 2026
+  { month: 'January 2026', date: '12 Jan 2026', text: 'Meeting between GSI and BISAG-N technical teams for bug fixing and further development of NGDR.', tags: ['meeting','bisagn'] },
+  // Feb 2026
+  { month: 'February 2026', date: '25 Feb 2026', text: 'BISAG-N requested to implement AI/ML tools in NGDR for enhanced data interpretation, validation and predictive analysis.', tags: ['bisagn','milestone','policy'] },
+  { month: 'February 2026', date: '09 Feb 2026', text: 'VC meeting with BISAG-N on latest developments and bug fixes required.', tags: ['meeting','bisagn'] },
+  // Mar 2026
+  { month: 'March 2026', date: '10 Mar 2026', text: 'VC meeting with GSI, BISAG-N and all NPEAs to discuss NPEA-faced issues in NGDR portal operation.', tags: ['meeting','bisagn','stakeholder'] },
+  // Apr 2026
+  { month: 'April 2026', date: '21 Apr 2026', text: 'VC meeting on development of auctionable block upload module in NGDR for seamless transfer to UMP.', tags: ['meeting','bisagn','milestone'] },
+  { month: 'April 2026', date: '24 Apr 2026', text: 'Minutes of VC meeting on NGDR→UMP seamless data transfer sent to Ministry of Mines.', tags: ['policy','milestone'] },
+  // May 2026
+  { month: 'May 2026', date: '18 May 2026', text: 'BISAG-N instructed to implement AI/ML tools by 31.05.2026 per Secretary (Mines) directive of 07.04.2026.', tags: ['bisagn','policy','milestone'] },
+  { month: 'May 2026', date: '25 May 2026', text: 'VC meeting with BISAG-N on development and implementation of GM-GR module in NGDR.', tags: ['meeting','bisagn'] },
+  { month: 'May 2026', date: '27 May 2026', text: 'NGRI requested again to submit geophysical data to NGDR.', tags: ['stakeholder'] },
+];
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── MONTHLY TABLE ──────────────────────────────────────────────────────────
+function buildMonthlyTable() {
+  const tbody = document.getElementById('monthly-table');
+  const maxTotal = Math.max(...monthlyData.map(d => d.total));
+  monthlyData.slice(-10).reverse().forEach(d => {
+    const pct = Math.round((d.total / maxTotal) * 100);
+    const row = `<tr>
+      <td class="num">${d.m}</td>
+      <td class="num">${d.uploads !== null ? d.uploads.toLocaleString() : '—'}</td>
+      <td class="num">${d.total.toLocaleString()}
+        <span class="progress-mini"><span class="progress-mini-fill" style="width:${pct}%"></span></span>
+      </td>
+      <td>${pct}% of peak</td>
+    </tr>`;
+    tbody.insertAdjacentHTML('beforeend', row);
+  });
+}
+
+// ─── PIPELINE BARS ──────────────────────────────────────────────────────────
+function buildPipeline() {
+  const gsiSteps = [
+    { label: 'Handed to BISAG-N', val: 15579, color: '#0ea5e9' },
+    { label: 'GDB Created', val: 15344, color: '#38bdf8' },
+    { label: 'Scrutinised by GSI', val: 14894, color: '#22d3ee' },
+    { label: 'Legacy Uploaded', val: 14391, color: '#00d4aa' },
+    { label: 'Recent Uploaded', val: 1562, color: '#6ee7b7' },
+  ];
+  const stkSteps = [
+    { label: 'Soft Copies Handed', val: 2534, color: '#8b5cf6' },
+    { label: 'Hard Copy Scanned', val: 4606, color: '#a78bfa' },
+    { label: 'Sent for Scrutiny', val: 4999, color: '#c4b5fd' },
+    { label: 'Scrutinised by GSI', val: 3864, color: '#818cf8' },
+    { label: 'Legacy Uploaded', val: 3807, color: '#6366f1' },
+    { label: 'Recent Uploaded', val: 300, color: '#4f46e5' },
+  ];
+  const maxGSI = 15579, maxSTK = 7140; // max for each pipeline
+  function renderPipeline(containerId, steps, maxVal) {
+    const c = document.getElementById(containerId);
+    steps.forEach(s => {
+      const pct = Math.round((s.val / maxVal) * 100);
+      c.insertAdjacentHTML('beforeend', `
+        <div class="pipeline-step">
+          <div class="step-label">${s.label}</div>
+          <div class="step-bar-wrap">
+            <div class="step-bar" style="width:${pct}%;background:${s.color};">${s.val.toLocaleString()}</div>
+          </div>
+        </div>`);
+    });
+  }
+  renderPipeline('gsi-pipeline', gsiSteps, maxGSI);
+  renderPipeline('stk-pipeline', stkSteps, maxSTK);
+}
+
+// ─── MILESTONES TRACK ───────────────────────────────────────────────────────
+function buildMilestones() {
+  const track = document.getElementById('milestone-track');
+  milestones.forEach(m => {
+    track.insertAdjacentHTML('beforeend', `
+      <div class="milestone-item">
+        <div class="milestone-dot ${m.done ? 'done' : ''}">${m.label.replace(/[^M\d🚀]/g,'')}</div>
+        <div class="milestone-label">${m.label}</div>
+        <div class="milestone-date">${m.date}</div>
+      </div>`);
+  });
+}
+
+// ─── TIMELINE ───────────────────────────────────────────────────────────────
+function buildTimeline() {
+  const container = document.getElementById('timeline-container');
+  const months = [...new Set(timelineEvents.map(e => e.month))];
+  const uploadCounts = {
+    'July 2025': 538, 'August 2025': 502, 'September 2025': 502,
+    'November 2025': 503, 'December 2025': 628, 'January 2026': 1022,
+    'February 2026': 882, 'March 2026': 748, 'April 2026': 699, 'May 2026': 540,
+  };
+  months.forEach(month => {
+    const events = timelineEvents.filter(e => e.month === month);
+    const uc = uploadCounts[month] ? `<span class="month-uploads">+${uploadCounts[month].toLocaleString()} uploads</span>` : '';
+    let html = `<div class="month-block" data-month="${month}">
+      <div class="month-header">${month} ${uc}</div>`;
+    events.forEach(e => {
+      const tags = e.tags.map(t => `<span class="event-tag tag-${t}">${t}</span>`).join('');
+      html += `<div class="event-item" data-tags="${e.tags.join(',')}">${tags}<div class="event-date">${e.date}</div>${e.text}</div>`;
+    });
+    html += `</div>`;
+    container.insertAdjacentHTML('beforeend', html);
+  });
+}
+
+function filterTimeline(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.event-item').forEach(item => {
+    if (filter === 'all') { item.style.display = ''; return; }
+    const tags = item.getAttribute('data-tags').split(',');
+    item.style.display = tags.includes(filter) ? '' : 'none';
+  });
+  // hide empty month blocks
+  document.querySelectorAll('.month-block').forEach(block => {
+    const visible = [...block.querySelectorAll('.event-item')].some(i => i.style.display !== 'none');
+    block.style.display = (filter === 'all' || visible) ? '' : 'none';
+  });
+}
+
+// ─── CHARTS ─────────────────────────────────────────────────────────────────
+const chartDefaults = {
+  color: '#94a3b8',
+  borderColor: '#1e2d47',
+  plugins: {
+    legend: { labels: { color: '#94a3b8', font: { family: 'IBM Plex Mono', size: 11 } } },
+    tooltip: { backgroundColor: '#0f1525', borderColor: '#1e2d47', borderWidth: 1,
+      titleColor: '#e2e8f0', bodyColor: '#94a3b8', padding: 10 }
+  },
+  scales: {
+    x: { ticks: { color: '#64748b', font: { family: 'IBM Plex Mono', size: 9 } }, grid: { color: '#1e2d47' }, border: { color: '#1e2d47' } },
+    y: { ticks: { color: '#64748b', font: { family: 'IBM Plex Mono', size: 10 } }, grid: { color: '#1e2d47' }, border: { color: '#1e2d47' } }
+  }
+};
+
+function buildCharts() {
+  // Total chart
+  new Chart(document.getElementById('totalChart'), {
+    type: 'line',
+    data: {
+      labels: monthlyData.map(d => d.m),
+      datasets: [{
+        label: 'Total Reports on Portal',
+        data: monthlyData.map(d => d.total),
+        borderColor: '#00d4aa',
+        backgroundColor: 'rgba(0,212,170,0.06)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 3,
+        pointBackgroundColor: '#00d4aa',
+      }]
+    },
+    options: { ...chartDefaults, responsive: true, plugins: { ...chartDefaults.plugins },
+      scales: { ...chartDefaults.scales, y: { ...chartDefaults.scales.y,
+        ticks: { ...chartDefaults.scales.y.ticks, callback: v => v.toLocaleString() }
+      }}
+    }
+  });
+
+  // Split chart
+  new Chart(document.getElementById('splitChart'), {
+    type: 'bar',
+    data: {
+      labels: monthlyData.map(d => d.m),
+      datasets: [
+        { label: 'GSI Reports', data: monthlyData.map(d => d.gsi), backgroundColor: 'rgba(14,165,233,0.7)', borderWidth: 0 },
+        { label: 'Stakeholder Reports', data: monthlyData.map(d => d.stk), backgroundColor: 'rgba(139,92,246,0.7)', borderWidth: 0 },
+      ]
+    },
+    options: { ...chartDefaults, responsive: true, stacked: true,
+      plugins: { ...chartDefaults.plugins },
+      scales: { x: { ...chartDefaults.scales.x, stacked: true }, y: { ...chartDefaults.scales.y, stacked: true,
+        ticks: { ...chartDefaults.scales.y.ticks, callback: v => v.toLocaleString() }
+      }}
+    }
+  });
+
+  // Monthly bar
+  const knownUploads = monthlyData.filter(d => d.uploads !== null);
+  new Chart(document.getElementById('monthlyBar'), {
+    type: 'bar',
+    data: {
+      labels: knownUploads.map(d => d.m),
+      datasets: [{
+        label: 'Uploads That Month',
+        data: knownUploads.map(d => d.uploads),
+        backgroundColor: knownUploads.map(d => d.uploads > 800 ? '#f59e0b' : '#0ea5e9'),
+        borderWidth: 0,
+      }]
+    },
+    options: { ...chartDefaults, responsive: true,
+      plugins: { ...chartDefaults.plugins },
+      scales: { ...chartDefaults.scales }
+    }
+  });
+
+  // Pipeline chart
+  new Chart(document.getElementById('pipelineChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Handed to BISAG-N', 'GDB Created', 'Scrutinised', 'Legacy Uploaded', 'Recent Uploaded'],
+      datasets: [{
+        label: 'GSI Reports',
+        data: [15579, 15344, 14894, 14391, 1562],
+        backgroundColor: ['#0ea5e9','#22d3ee','#34d399','#00d4aa','#6ee7b7'],
+        borderWidth: 0,
+      }]
+    },
+    options: { ...chartDefaults, indexAxis: 'y', responsive: true,
+      plugins: { ...chartDefaults.plugins },
+      scales: {
+        x: { ...chartDefaults.scales.x, ticks: { ...chartDefaults.scales.x.ticks, callback: v => v.toLocaleString() } },
+        y: { ...chartDefaults.scales.y }
+      }
+    }
+  });
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+buildMonthlyTable();
+buildPipeline();
+buildMilestones();
+buildTimeline();
+buildCharts();
+</script>
+</body>
+</html>
